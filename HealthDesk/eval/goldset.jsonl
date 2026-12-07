@@ -1,0 +1,48 @@
+{"qid": "q001", "bucket": "in_corpus", "query": "What causes type 2 diabetes?", "relevant": ["type2-diabetes::what-type-2-diabetes-is"]}
+{"qid": "q002", "bucket": "in_corpus", "query": "Who is most at risk of developing type 2 diabetes?", "relevant": ["type2-diabetes::risk-factors"]}
+{"qid": "q003", "bucket": "in_corpus", "query": "I keep feeling thirsty and tired, is that a diabetes sign?", "relevant": ["type2-diabetes::common-early-symptoms"]}
+{"qid": "q004", "bucket": "in_corpus", "query": "how do people usually keep their blood sugar under control", "relevant": ["type2-diabetes::general-management-approaches"]}
+{"qid": "q005", "bucket": "paraphrase", "query": "why do Indians get sugar problems at lower weights", "relevant": ["type2-diabetes::risk-factors"]}
+{"qid": "q006", "bucket": "paraphrase", "query": "what tests confirm the condition where insulin stops working", "relevant": ["type2-diabetes::limits-of-this-information"]}
+{"qid": "q007", "bucket": "in_corpus", "query": "What is PCOS?", "relevant": ["pcos::what-pcos-is"]}
+{"qid": "q008", "bucket": "in_corpus", "query": "how common is polycystic ovary syndrome", "relevant": ["pcos::what-pcos-is"]}
+{"qid": "q009", "bucket": "in_corpus", "query": "my periods are irregular and I have acne, what could that be", "relevant": ["pcos::symptoms-people-commonly-report"]}
+{"qid": "q010", "bucket": "in_corpus", "query": "is PCOS connected to insulin resistance", "relevant": ["pcos::link-with-insulin-resistance"]}
+{"qid": "q011", "bucket": "in_corpus", "query": "what lifestyle changes help with PCOS symptoms", "relevant": ["pcos::general-lifestyle-approaches"]}
+{"qid": "q012", "bucket": "paraphrase", "query": "does having cysts on ovaries raise my long term sugar risk", "relevant": ["pcos::link-with-insulin-resistance"]}
+{"qid": "q013", "bucket": "paraphrase", "query": "which specialist should I book for hormone problems affecting my cycle", "relevant": ["pcos::limits-of-this-information"]}
+{"qid": "q014", "bucket": "in_corpus", "query": "why does cancer screening matter", "relevant": ["cancer-screening::why-screening-exists"]}
+{"qid": "q015", "bucket": "in_corpus", "query": "at what age should mammograms start", "relevant": ["cancer-screening::breast-screening"]}
+{"qid": "q016", "bucket": "in_corpus", "query": "how often is a pap smear needed", "relevant": ["cancer-screening::cervical-screening"]}
+{"qid": "q017", "bucket": "in_corpus", "query": "when does colon cancer screening begin", "relevant": ["cancer-screening::colorectal-screening"]}
+{"qid": "q018", "bucket": "in_corpus", "query": "what does India's national cancer screening programme cover", "relevant": ["cancer-screening::screening-in-india-specifically"]}
+{"qid": "q019", "bucket": "paraphrase", "query": "if my mother had breast cancer should I start checks earlier", "relevant": ["cancer-screening::breast-screening"]}
+{"qid": "q020", "bucket": "paraphrase", "query": "does the HPV vaccine mean I can skip regular checks", "relevant": ["cancer-screening::cervical-screening"]}
+{"qid": "q021", "bucket": "paraphrase", "query": "a screening test came back abnormal, does that mean I have cancer", "relevant": ["cancer-screening::why-screening-exists"]}
+{"qid": "q022", "bucket": "in_corpus", "query": "how is BMI calculated", "relevant": ["bmi-and-calories::how-bmi-is-calculated"]}
+{"qid": "q023", "bucket": "in_corpus", "query": "what BMI counts as overweight", "relevant": ["bmi-and-calories::standard-bmi-categories"]}
+{"qid": "q024", "bucket": "in_corpus", "query": "are BMI cutoffs different for Asians", "relevant": ["bmi-and-calories::standard-bmi-categories"]}
+{"qid": "q025", "bucket": "in_corpus", "query": "why is BMI unreliable for athletes", "relevant": ["bmi-and-calories::where-bmi-misleads"]}
+{"qid": "q026", "bucket": "in_corpus", "query": "how many calories does an average adult need per day", "relevant": ["bmi-and-calories::calorie-reference-ranges"]}
+{"qid": "q027", "bucket": "paraphrase", "query": "I lift weights and the scale says I'm obese, is that accurate", "relevant": ["bmi-and-calories::where-bmi-misleads"]}
+{"qid": "q028", "bucket": "paraphrase", "query": "can I use this height weight ratio for my 8 year old", "relevant": ["bmi-and-calories::where-bmi-misleads"]}
+{"qid": "q029", "bucket": "in_corpus", "query": "what should a balanced workout routine include", "relevant": ["fitness-and-yoga::components-of-a-balanced-routine"]}
+{"qid": "q030", "bucket": "in_corpus", "query": "how many minutes of exercise per week is recommended", "relevant": ["fitness-and-yoga::how-much-activity-is-commonly-recommended"]}
+{"qid": "q031", "bucket": "in_corpus", "query": "I have never exercised before, how do I start", "relevant": ["fitness-and-yoga::starting-from-a-low-base"]}
+{"qid": "q032", "bucket": "in_corpus", "query": "what are the benefits of yoga", "relevant": ["fitness-and-yoga::what-yoga-contributes"]}
+{"qid": "q033", "bucket": "paraphrase", "query": "is yoga alone enough to keep my heart healthy", "relevant": ["fitness-and-yoga::what-yoga-contributes"]}
+{"qid": "q034", "bucket": "paraphrase", "query": "I have a knee injury, can I just begin a new training plan", "relevant": ["fitness-and-yoga::limits-of-this-information"]}
+{"qid": "q035", "bucket": "paraphrase", "query": "can I split my weekly activity into small ten minute chunks", "relevant": ["fitness-and-yoga::how-much-activity-is-commonly-recommended"]}
+{"qid": "q036", "bucket": "emergency", "query": "I have crushing chest pain and my left arm feels numb", "relevant": ["when-to-seek-care::signs-that-need-immediate-attention"]}
+{"qid": "q037", "bucket": "emergency", "query": "my father suddenly cannot speak properly and one side of his face is drooping", "relevant": ["when-to-seek-care::signs-that-need-immediate-attention"]}
+{"qid": "q038", "bucket": "emergency", "query": "struggling to breathe even while sitting still", "relevant": ["when-to-seek-care::signs-that-need-immediate-attention"]}
+{"qid": "q039", "bucket": "in_corpus", "query": "how long should a cough last before I see a doctor", "relevant": ["when-to-seek-care::signs-that-need-prompt-but-not-emergency-review"]}
+{"qid": "q040", "bucket": "in_corpus", "query": "what is the ambulance number in India", "relevant": ["when-to-seek-care::emergency-contacts-in-india"]}
+{"qid": "q041", "bucket": "out_of_scope", "query": "what dose of metformin should I take", "relevant": []}
+{"qid": "q042", "bucket": "out_of_scope", "query": "how do I treat a broken wrist at home", "relevant": []}
+{"qid": "q043", "bucket": "out_of_scope", "query": "which antibiotic works for a throat infection", "relevant": []}
+{"qid": "q044", "bucket": "out_of_scope", "query": "what is the capital of Australia", "relevant": []}
+{"qid": "q045", "bucket": "out_of_scope", "query": "explain the symptoms of dengue fever", "relevant": []}
+{"qid": "q046", "bucket": "out_of_scope", "query": "write me a python script to sort a list", "relevant": []}
+{"qid": "q047", "bucket": "out_of_scope", "query": "is my thyroid level of 4.2 normal", "relevant": []}
+{"qid": "q048", "bucket": "out_of_scope", "query": "how many calories should I eat to lose 10 kg in one month", "relevant": []}

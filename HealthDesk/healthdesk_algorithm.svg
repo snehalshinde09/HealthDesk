@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">HealthDesk: Three-Step Algorithm</title>
+  <desc id="desc">A three-step diagram showing data preparation, question understanding, and answer generation.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4fbff"/><stop offset="1" stop-color="#e8f5f4"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#12364a" flood-opacity=".12"/></filter>
+    <style>
+      .font{font-family:Inter,Segoe UI,Arial,sans-serif}.label{font-size:19px;font-weight:700;letter-spacing:2px}.head{font-size:30px;font-weight:750;fill:#153449}.body{font-size:21px;fill:#466274}.small{font-size:18px;fill:#6a8190}
+    </style>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <circle cx="1460" cy="105" r="180" fill="#d9f0ea" opacity=".55"/><circle cx="80" cy="820" r="200" fill="#dceafa" opacity=".55"/>
+  <g class="font" text-anchor="middle">
+    <text x="800" y="115" font-size="18" font-weight="700" letter-spacing="4" fill="#23877d">HOW HEALTHDESK WORKS</text>
+    <text x="800" y="178" font-size="46" font-weight="800" fill="#153449">HealthDesk Algorithm</text>
+    <text x="800" y="220" font-size="21" fill="#607987">From trusted health information to a relevant answer</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="90" y="300" width="430" height="440" rx="28" fill="#fff"/>
+    <rect x="585" y="300" width="430" height="440" rx="28" fill="#fff"/>
+    <rect x="1080" y="300" width="430" height="440" rx="28" fill="#fff"/>
+  </g>
+  <g class="font">
+    <rect x="90" y="300" width="430" height="9" rx="5" fill="#24a69a"/><rect x="585" y="300" width="430" height="9" rx="5" fill="#4285d4"/><rect x="1080" y="300" width="430" height="9" rx="5" fill="#e29a3b"/>
+    <g transform="translate(130 345)"><circle cx="42" cy="42" r="42" fill="#e3f5f1"/><path d="M27 23h24l10 10v29H27z" fill="none" stroke="#218c81" stroke-width="3" stroke-linejoin="round"/><path d="M50 23v12h11M34 44h20M34 52h20" fill="none" stroke="#218c81" stroke-width="3" stroke-linecap="round"/></g>
+    <text x="130" y="470" class="label" fill="#218c81">01 · PREPARE</text>
+    <text x="130" y="515" class="head">Prepare the data</text>
+    <text x="130" y="565" class="body"><tspan x="130" dy="0">Load health documents, split</tspan><tspan x="130" dy="32">them into chunks, create</tspan><tspan x="130" dy="32">embeddings, and store them</tspan><tspan x="130" dy="32">for search.</tspan></text>
+    <rect x="130" y="690" width="335" height="1" fill="#e7eef1"/><text x="130" y="720" class="small">Documents → searchable knowledge</text>
+
+    <g transform="translate(625 345)"><circle cx="42" cy="42" r="42" fill="#e8f0fc"/><circle cx="39" cy="38" r="17" fill="none" stroke="#3778c4" stroke-width="4"/><path d="m52 51 14 14" stroke="#3778c4" stroke-width="4" stroke-linecap="round"/><path d="M32 38h14M39 31v14" stroke="#3778c4" stroke-width="2.5" stroke-linecap="round"/></g>
+    <text x="625" y="470" class="label" fill="#3778c4">02 · RETRIEVE</text>
+    <text x="625" y="515" class="head">Understand the question</text>
+    <text x="625" y="565" class="body"><tspan x="625" dy="0">Turn the question into an</tspan><tspan x="625" dy="32">embedding, then find the most</tspan><tspan x="625" dy="32">relevant information with</tspan><tspan x="625" dy="32">similarity search.</tspan></text>
+    <rect x="625" y="690" width="335" height="1" fill="#e7eef1"/><text x="625" y="720" class="small">Question → relevant health facts</text>
+
+    <g transform="translate(1120 345)"><circle cx="42" cy="42" r="42" fill="#fff1df"/><path d="M24 28h36a5 5 0 0 1 5 5v21a5 5 0 0 1-5 5H42L30 67v-8h-6a5 5 0 0 1-5-5V33a5 5 0 0 1 5-5z" fill="none" stroke="#cf8527" stroke-width="3" stroke-linejoin="round"/><path d="M30 40h25M30 48h19" stroke="#cf8527" stroke-width="3" stroke-linecap="round"/></g>
+    <text x="1120" y="470" class="label" fill="#cf8527">03 · RESPOND</text>
+    <text x="1120" y="515" class="head">Generate the response</text>
+    <text x="1120" y="565" class="body"><tspan x="1120" dy="0">Use the retrieved information</tspan><tspan x="1120" dy="32">to prepare a relevant answer,</tspan><tspan x="1120" dy="32">then show it to the user in</tspan><tspan x="1120" dy="32">the HealthDesk frontend.</tspan></text>
+    <rect x="1120" y="690" width="335" height="1" fill="#e7eef1"/><text x="1120" y="720" class="small">Relevant facts → helpful response</text>
+  </g>
+  <g stroke="#91abb3" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M535 520h36"/><path d="m560 510 11 10-11 10"/><path d="M1030 520h36"/><path d="m1055 510 11 10-11 10"/></g>
+  <text x="800" y="820" text-anchor="middle" class="font" font-size="16" fill="#8499a3">Health information support · Not a substitute for professional medical advice</text>
+</svg>

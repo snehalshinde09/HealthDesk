@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HealthDesk</title>
+<style>
+  /* System fonts only, on purpose: embeddings run locally so the whole demo
+     works with the network off. A webfont request would break that. */
+  :root {
+    --bg:          #f4f6f8;
+    --surface:     #ffffff;
+    --surface-2:   #f8fafb;
+    --ink:         #0f1f2a;
+    --ink-2:       #475866;
+    --ink-3:       #7a8a96;
+    --line:        #e2e8ec;
+    --line-2:      #cfd8de;
+    --brand:       #0e7c7b;
+    --brand-ink:   #ffffff;
+    --brand-soft:  #e3f3f2;
+    --ok:          #18794e;
+    --ok-soft:     #e6f4ec;
+    --warn:        #b4540a;
+    --warn-soft:   #fdf0e3;
+    --bad:         #c0392b;
+    --bad-soft:    #fdecea;
+    --radius:      10px;
+    --radius-sm:   7px;
+    --shadow:      0 1px 2px rgba(15,31,42,.05), 0 4px 16px rgba(15,31,42,.06);
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg:#0d151b; --surface:#131d24; --surface-2:#18242c; --ink:#e7eef2; --ink-2:#a9b8c2; --ink-3:#7d8f9b;
+      --line:#22313b; --line-2:#2f414d; --brand:#3bb3ad; --brand-ink:#04211f; --brand-soft:#133533;
+      --ok:#4cc38a; --ok-soft:#12301f; --warn:#f0a35e; --warn-soft:#3a2614; --bad:#f2837a; --bad-soft:#3a1a17;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg:#0d151b; --surface:#131d24; --surface-2:#18242c; --ink:#e7eef2; --ink-2:#a9b8c2; --ink-3:#7d8f9b;
+    --line:#22313b; --line-2:#2f414d; --brand:#3bb3ad; --brand-ink:#04211f; --brand-soft:#133533;
+    --ok:#4cc38a; --ok-soft:#12301f; --warn:#f0a35e; --warn-soft:#3a2614; --bad:#f2837a; --bad-soft:#3a1a17;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font: 15px/1.55 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  [hidden] { display: none !important; }
+  h1, h2, h3, p { margin: 0; }
+  a { color: var(--brand); }
+  svg.i { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------- controls ---------- */
+  input, select, textarea {
+    width: 100%; font: inherit; color: var(--ink);
+    background: var(--surface); border: 1px solid var(--line-2);
+    border-radius: var(--radius-sm); padding: 11px 13px;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  textarea { resize: vertical; min-height: 96px; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+  label.field { display: block; font-size: 13px; font-weight: 600; color: var(--ink); margin: 0 0 6px; }
+  .hint { font-size: 12.5px; color: var(--ink-3); margin-top: 6px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font: 600 14px/1 var(--sans); padding: 12px 18px; border-radius: var(--radius-sm);
+    border: 1px solid transparent; cursor: pointer; white-space: nowrap;
+    background: var(--brand); color: var(--brand-ink);
+    transition: filter .15s, background .15s;
+  }
+  .btn:hover:not(:disabled) { filter: brightness(1.07); }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .btn:focus-visible, .chip:focus-visible, .nav-item:focus-visible, .link-btn:focus-visible, .toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .btn.ghost { background: transparent; color: var(--ink-2); border-color: var(--line-2); }
+  .btn.ghost:hover:not(:disabled) { background: var(--surface-2); filter: none; color: var(--ink); }
+  .btn.block { width: 100%; }
+  .link-btn { background: none; border: 0; padding: 0; color: var(--brand); font: 600 13.5px var(--sans); cursor: pointer; }
+
+  .spinner { width: 15px; height: 15px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---------- auth ---------- */
+  .auth { min-height: 100vh; display: grid; grid-template-columns: 1.05fr 1fr; }
+  .auth-brand {
+    background: linear-gradient(155deg, #0b4f57 0%, #0e7c7b 55%, #2aa198 100%);
+    color: #fff; padding: 56px 56px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font: 700 19px/1 var(--sans); letter-spacing: -.01em; }
+  .logo-mark { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: rgba(255,255,255,.16); }
+  .logo-mark svg { width: 18px; height: 18px; stroke: #fff; }
+  .auth-brand h1 { font: 700 34px/1.2 var(--sans); letter-spacing: -.02em; max-width: 440px; margin-bottom: 14px; }
+  .auth-brand p.lead { opacity: .88; max-width: 440px; font-size: 15.5px; }
+  .feature-list { list-style: none; padding: 0; margin: 30px 0 0; display: grid; gap: 14px; max-width: 440px; }
+  .feature-list li { display: flex; gap: 12px; align-items: flex-start; font-size: 14.5px; opacity: .95; }
+  .feature-list svg { stroke: #fff; margin-top: 2px; }
+  .auth-brand small { opacity: .7; font-size: 12.5px; }
+
+  .auth-panel { display: grid; place-items: center; padding: 40px 24px; background: var(--surface); }
+  .auth-card { width: min(100%, 380px); }
+  .auth-card h2 { font: 700 24px/1.25 var(--sans); letter-spacing: -.01em; margin-bottom: 6px; }
+  .auth-card .sub { color: var(--ink-2); font-size: 14px; margin-bottom: 26px; }
+  .auth-card .field-wrap { margin-bottom: 16px; }
+  .pw-wrap { position: relative; }
+  .pw-wrap input { padding-right: 64px; }
+  .pw-toggle { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: var(--ink-3); font: 600 12px var(--sans); cursor: pointer; padding: 6px; }
+  .auth-alt { text-align: center; margin-top: 20px; font-size: 13.5px; color: var(--ink-2); }
+  .alert { border-radius: var(--radius-sm); padding: 10px 12px; font-size: 13.5px; margin-bottom: 16px; }
+  .alert.bad { background: var(--bad-soft); color: var(--bad); }
+
+  /* ---------- app shell ---------- */
+  .shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+  .sidebar { min-width: 0; }
+  .sidebar {
+    position: sticky; top: 0; height: 100vh; background: var(--surface); border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; padding: 20px 14px;
+  }
+  .sidebar .logo { color: var(--ink); padding: 4px 8px 22px; }
+  .sidebar .logo-mark { background: var(--brand); }
+  .sidebar .logo-mark svg { stroke: var(--brand-ink); }
+  .nav-label { font: 600 11px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); padding: 14px 10px 8px; }
+  .nav { display: grid; gap: 2px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: var(--radius-sm);
+    color: var(--ink-2); text-decoration: none; font-size: 14px; font-weight: 500; border: 0; background: none; cursor: pointer; text-align: left; width: 100%;
+  }
+  .nav-item:hover { background: var(--surface-2); color: var(--ink); }
+  .nav-item.active { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+  .sidebar-foot { margin-top: auto; border-top: 1px solid var(--line); padding-top: 14px; }
+  .user { display: flex; align-items: center; gap: 10px; padding: 4px 6px 12px; min-width: 0; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; font-weight: 700; font-size: 14px; flex: none; }
+  .user-meta { min-width: 0; }
+  .user-name { font-weight: 600; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-email { font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sidebar-actions { display: flex; gap: 6px; }
+  .sidebar-actions .btn { flex: 1; padding: 9px 10px; font-size: 13px; }
+
+  .main { min-width: 0; display: flex; flex-direction: column; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 36px 0; flex-wrap: wrap; }
+  .crumb { font-size: 12.5px; color: var(--ink-3); margin-bottom: 2px; }
+  .page-title { font: 700 22px/1.25 var(--sans); letter-spacing: -.01em; }
+  .status-pill { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); }
+  .dot.ok { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); }
+  .dot.bad { background: var(--bad); box-shadow: 0 0 0 3px var(--bad-soft); }
+
+  .content { padding: 22px 36px 40px; max-width: 1060px; width: 100%; }
+  .banner { display: flex; gap: 12px; align-items: flex-start; border-radius: var(--radius); padding: 12px 14px; font-size: 13.5px; margin-bottom: 18px; }
+  .banner.warn { background: var(--warn-soft); color: var(--warn); }
+  .banner.info { background: var(--brand-soft); color: var(--brand); }
+  .banner b { font-weight: 650; }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px; }
+  .card + .card { margin-top: 16px; }
+  .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .card-title { font: 650 15.5px/1.3 var(--sans); }
+  .card-sub { font-size: 13px; color: var(--ink-3); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .stack { display: grid; gap: 16px; }
+
+  /* ask */
+  .search { display: flex; gap: 10px; }
+  .search-field { position: relative; flex: 1; }
+  .search-field svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--ink-3); }
+  .search-field input { padding-left: 40px; height: 48px; font-size: 15.5px; }
+  .search .btn { height: 48px; padding: 0 22px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .chips-label { font-size: 12.5px; color: var(--ink-3); width: 100%; margin-bottom: -2px; }
+  .chip {
+    font: 500 13px/1 var(--sans); padding: 8px 12px; border-radius: 999px; cursor: pointer;
+    background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line);
+  }
+  .chip:hover { border-color: var(--brand); color: var(--brand); }
+  .chip[aria-pressed="true"] { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); font-weight: 600; }
+
+  /* results */
+  .empty-state { text-align: center; padding: 36px 20px; color: var(--ink-3); }
+  .empty-state svg { width: 34px; height: 34px; stroke-width: 1.4; color: var(--line-2); margin-bottom: 10px; }
+  .empty-state h3 { color: var(--ink-2); font-size: 15px; margin-bottom: 4px; }
+  .empty-state p { font-size: 13.5px; max-width: 420px; margin: 0 auto; }
+
+  .verdict { display: flex; gap: 14px; align-items: flex-start; border-radius: var(--radius); padding: 16px 18px; margin-bottom: 18px; }
+  .verdict.ok { background: var(--ok-soft); }
+  .verdict.no { background: var(--warn-soft); }
+  .verdict-icon { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+  .verdict.ok .verdict-icon { background: var(--ok); color: #fff; }
+  .verdict.no .verdict-icon { background: var(--warn); color: #fff; }
+  .verdict h3 { font-size: 15.5px; margin-bottom: 3px; }
+  .verdict.ok h3 { color: var(--ok); }
+  .verdict.no h3 { color: var(--warn); }
+  .verdict p { font-size: 13.5px; color: var(--ink-2); }
+  .meta-row { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--ink-3); margin-top: 6px; font-family: var(--mono); }
+
+  .meter { margin: 4px 0 22px; }
+  .meter-top { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--ink-2); margin-bottom: 8px; }
+  .meter-track { position: relative; height: 10px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; }
+  .meter-fill { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--ok); width: 0; transition: width .5s cubic-bezier(.22,.61,.36,1); }
+  .meter-fill.no { background: var(--warn); }
+  .meter-cut { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--ink); border-radius: 2px; }
+  .meter-scale { position: relative; height: 16px; margin-top: 6px; font: 11px/1 var(--mono); color: var(--ink-3); }
+  .meter-scale span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .meter-scale span:first-child { transform: none; }
+  .meter-scale span:last-child { transform: translateX(-100%); }
+
+  .section-label { font: 600 11.5px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 10px; }
+  .source { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 14px 16px; background: var(--surface); }
+  .source + .source { margin-top: 10px; }
+  .source-top { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; margin-bottom: 8px; }
+  .source-title { font-weight: 650; font-size: 14.5px; }
+  .source-section { color: var(--ink-3); font-size: 13px; font-weight: 400; }
+  .rank { display: inline-block; font: 600 11px/1 var(--sans); padding: 3px 7px; border-radius: 999px; background: var(--brand-soft); color: var(--brand); margin-right: 6px; vertical-align: 1px; }
+  .score { flex: none; display: flex; align-items: center; gap: 8px; font: 12.5px var(--mono); color: var(--ink-2); }
+  .score-bar { width: 56px; height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; border: 1px solid var(--line); }
+  .score-bar i { display: block; height: 100%; background: var(--brand); }
+  .source-text { font-size: 14px; color: var(--ink-2); margin-bottom: 10px; }
+  .source-foot { font-size: 12.5px; }
+  .tag { display: inline-flex; align-items: center; gap: 5px; font: 600 11.5px/1 var(--sans); padding: 4px 9px; border-radius: 999px; }
+  .tag.warn { background: var(--warn-soft); color: var(--warn); }
+  .tag.ok { background: var(--ok-soft); color: var(--ok); }
+  .tag.bad { background: var(--bad-soft); color: var(--bad); }
+
+  .error-box { background: var(--bad-soft); color: var(--bad); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 13.5px; }
+  .error-box code { display: block; margin-top: 6px; font: 12px/1.5 var(--mono); word-break: break-word; }
+  .loading { display: flex; align-items: center; gap: 10px; justify-content: center; color: var(--ink-2); padding: 30px; font-size: 14px; }
+
+  /* lab */
+  .lab-form { display: grid; grid-template-columns: 1.3fr 1fr auto; gap: 12px; align-items: end; }
+  .ref-hint { margin-top: 10px; font-size: 13px; color: var(--ink-2); }
+  .ref-hint b { font-family: var(--mono); font-weight: 600; }
+  .lab-result { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  .lab-value { font: 700 30px/1 var(--sans); letter-spacing: -.02em; }
+  .lab-value small { font: 500 14px var(--sans); color: var(--ink-3); margin-left: 4px; }
+  .lab-name { font-size: 13px; color: var(--ink-3); margin-bottom: 6px; }
+  .range { margin-bottom: 22px; }
+  .range-track { position: relative; height: 12px; border-radius: 999px; background: var(--warn-soft); border: 1px solid var(--line); overflow: visible; }
+  .range-normal { position: absolute; top: 0; bottom: 0; background: var(--ok-soft); border-left: 2px solid var(--ok); border-right: 2px solid var(--ok); }
+  .range-pin { position: absolute; top: 50%; width: 16px; height: 16px; border-radius: 50%; transform: translate(-50%,-50%); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--line-2); }
+  .range-labels { display: flex; justify-content: space-between; font: 11.5px var(--mono); color: var(--ink-3); margin-top: 8px; }
+
+  .profile-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-2); }
+  .about-list { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 14px; display: grid; gap: 6px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .stat { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 14px; }
+  .stat-k { font-size: 12px; color: var(--ink-3); margin-bottom: 4px; }
+  .stat-v { font: 650 17px/1.2 var(--sans); overflow-wrap: anywhere; }
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; counter-reset: step; }
+  .flow div { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px; font-size: 13px; color: var(--ink-2); }
+  .flow div::before { counter-increment: step; content: counter(step); display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--brand); color: var(--brand-ink); font: 700 12px var(--sans); margin-bottom: 8px; }
+  .flow b { display: block; color: var(--ink); margin-bottom: 2px; }
+
+  .disclaimer { margin-top: auto; padding: 16px 36px 22px; font-size: 12.5px; color: var(--ink-3); border-top: 1px solid var(--line); background: var(--surface); display: flex; gap: 10px; align-items: flex-start; }
+  .disclaimer b { color: var(--bad); }
+
+  .fade-in { animation: fade .25s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+
+  @media (max-width: 960px) {
+    .auth { grid-template-columns: 1fr; }
+    .auth-brand { padding: 32px 24px; }
+    .auth-brand h1 { font-size: 26px; }
+    .feature-list, .auth-brand small { display: none; }
+    .stat-grid, .flow { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 820px) {
+    .shell { grid-template-columns: minmax(0, 1fr); }
+    .sidebar { position: sticky; top: 0; z-index: 10; height: auto; flex-direction: row; align-items: center; flex-wrap: wrap; padding: 10px 16px; border-right: 0; border-bottom: 1px solid var(--line); gap: 8px; }
+    .sidebar .logo { padding: 0; flex: 1; }
+    .nav-label, .user { display: none; }
+    .nav { order: 3; width: 100%; grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; gap: 4px; padding-bottom: 2px; }
+    .nav-item { padding: 8px 10px; font-size: 13px; }
+    .sidebar-foot { margin: 0; border: 0; padding: 0; }
+    .sidebar-actions .btn { padding: 8px 10px; }
+    .topbar, .content { padding-left: 16px; padding-right: 16px; }
+    .disclaimer { padding: 14px 16px; }
+    .grid-2, .lab-form { grid-template-columns: 1fr; }
+    .search { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Icon sprite: drawn inline so nothing is fetched over the network. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.2-9A5.2 5.2 0 0 1 12 6.6 5.2 5.2 0 0 1 21.2 12C19 16.6 12 21 12 21z"/><path d="M7.5 12h2.5l1.5-2.5 2 5 1.5-2.5h1.5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-steth" viewBox="0 0 24 24"><path d="M6 3v6a5 5 0 0 0 10 0V3"/><path d="M11 14v2a5 5 0 0 0 10 0v-2"/><circle cx="21" cy="12" r="2"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6l-8-3z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+</svg>
+
+<!-- ======================= Sign in / create account ======================= -->
+<section class="auth" id="auth-screen">
+  <div class="auth-brand">
+    <div class="logo"><span class="logo-mark"><svg class="i"><use href="#i-logo"/></svg></span>HealthDesk</div>
+    <div>
+      <h1>Health answers you can trace back to a source.</h1>
+      <p class="lead">A retrieval-based health information assistant. Every result shows which document it came from and how closely it matched, and it declines when the documents don't cover your question.</p>
+      <ul class="feature-list">
+        <li><svg class="i"><use href="#i-search"/></svg><span><b>Ask</b>: semantic search over reviewed health documents</span></li>
+        <li><svg class="i"><use href="#i-steth"/></svg><span><b>Symptom review</b>: find relevant reading for what you're experiencing</span></li>
+        <li><svg class="i"><use href="#i-flask"/></svg><span><b>Lab reader</b>: compare a result with its reference range</span></li>
+        <li><svg class="i"><use href="#i-shield"/></svg><span><b>Private</b>: runs locally, and your health profile never leaves this browser tab</span></li>
+      </ul>
+    </div>
+    <small>University project &middot; General information only, not medical advice.</small>
+  </div>
+
+  <div class="auth-panel">
+    <form class="auth-card" id="auth-form" novalidate>
+      <h2 id="auth-title">Welcome back</h2>
+      <p class="sub" id="auth-caption">Sign in to continue to your workspace.</p>
+      <div class="alert bad" id="auth-error" role="alert" hidden></div>
+      <div class="field-wrap" id="name-field" hidden>
+        <label class="field" for="auth-name">Full name</label>
+        <input id="auth-name" autocomplete="name" maxlength="80" placeholder="Your name">
+      </div>
+      <div class="field-wrap">
+        <label class="field" for="auth-email">Email</label>
+        <input id="auth-email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com">
+      </div>
+      <div class="field-wrap">
+        <label class="field" for="auth-password">Password</label>
+        <div class="pw-wrap">
+          <input id="auth-password" type="password" autocomplete="current-password" minlength="8" maxlength="128" placeholder="At least 8 characters">
+          <button class="pw-toggle" type="button" id="pw-toggle" aria-label="Show password">Show</button>
+        </div>
+      </div>
+      <button class="btn block" id="auth-submit" type="submit">Sign in</button>
+      <p class="auth-alt"><span id="auth-alt-text">New to HealthDesk?</span> <button class="link-btn" id="auth-toggle" type="button">Create an account</button></p>
+    </form>
+  </div>
+</section>
+
+<!-- ============================== App ============================== -->
+<div class="shell" id="app-shell" hidden>
+  <aside class="sidebar" aria-label="Main menu">
+    <div class="logo"><span class="logo-mark"><svg class="i"><use href="#i-logo"/></svg></span>HealthDesk</div>
+    <div class="nav-label">Workspace</div>
+    <nav class="nav" aria-label="Sections">
+      <button class="nav-item" data-view="ask"><svg class="i"><use href="#i-search"/></svg>Ask a question</button>
+      <button class="nav-item" data-view="symptoms"><svg class="i"><use href="#i-steth"/></svg>Symptom review</button>
+      <button class="nav-item" data-view="labs"><svg class="i"><use href="#i-flask"/></svg>Lab report reader</button>
+      <button class="nav-item" data-view="profile"><svg class="i"><use href="#i-user"/></svg>Health profile</button>
+      <button class="nav-item" data-view="about"><svg class="i"><use href="#i-info"/></svg>About the system</button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="user">
+        <div class="avatar" id="avatar">?</div>
+        <div class="user-meta"><div class="user-name" id="user-name"></div><div class="user-email" id="user-email"></div></div>
+      </div>
+      <div class="sidebar-actions">
+        <button class="btn ghost" id="theme-toggle" type="button" title="Toggle dark mode" aria-label="Toggle dark mode"><svg class="i"><use href="#i-moon"/></svg></button>
+        <button class="btn ghost" id="sign-out" type="button"><svg class="i"><use href="#i-out"/></svg>Sign out</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div>
+        <div class="crumb">HealthDesk / <span id="crumb"></span></div>
+        <h1 class="page-title" id="page-title"></h1>
+      </div>
+      <span class="status-pill" id="status-pill"><span class="dot" id="status-dot"></span><span id="status-text">Connecting&hellip;</span></span>
+    </header>
+
+    <div class="content">
+      <div class="banner warn" id="caveat" hidden><svg class="i"><use href="#i-alert"/></svg><div id="caveat-text"></div></div>
+
+      <!-- ASK -->
+      <section data-panel="ask" hidden>
+        <div class="card">
+          <form class="search" id="ask-form">
+            <div class="search-field">
+              <svg class="i"><use href="#i-search"/></svg>
+              <input id="q" type="text" autocomplete="off" maxlength="500" placeholder="Ask about a health topic, e.g. How is BMI calculated?" aria-label="Your question">
+            </div>
+            <button class="btn" id="go" type="submit">Search</button>
+          </form>
+          <div class="chips" id="examples"><span class="chips-label">Try an example</span></div>
+        </div>
+        <div class="card" id="ask-out">
+          <div class="empty-state">
+            <svg class="i"><use href="#i-book"/></svg>
+            <h3>Your results will appear here</h3>
+            <p>You'll see whether the documents cover your question, how close the best match was, and the exact passages used.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SYMPTOMS -->
+      <section data-panel="symptoms" hidden>
+        <div class="banner info" data-profile-note hidden><svg class="i"><use href="#i-user"/></svg><div>Your <b>health profile</b> will be included to make the results more relevant.</div></div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">1. What are you experiencing?</div><div class="card-sub" id="sym-count">None selected</div></div>
+          <div class="chips" id="symptom-chips" role="group" aria-label="Symptoms"></div>
+          <div style="margin-top:18px">
+            <label class="field" for="diag-text">2. Describe it in your own words <span style="font-weight:400;color:var(--ink-3)">(optional)</span></label>
+            <textarea id="diag-text" rows="3" placeholder="When did it start? What makes it better or worse?"></textarea>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+            <button class="btn" id="check-symptoms-btn" type="button">Find relevant information</button>
+            <button class="btn ghost" id="clear-symptoms-btn" type="button">Clear</button>
+          </div>
+        </div>
+        <div class="card" id="sym-out">
+          <div class="empty-state">
+            <svg class="i"><use href="#i-steth"/></svg>
+            <h3>No review yet</h3>
+            <p>Pick one or more symptoms above. HealthDesk will find the passages in its documents that best match them. It does not diagnose.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- LABS -->
+      <section data-panel="labs" hidden>
+        <div class="banner info" data-profile-note hidden><svg class="i"><use href="#i-user"/></svg><div>Your <b>health profile</b> will be included when looking up related information.</div></div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Enter a lab result</div><div class="card-sub">Adult reference ranges</div></div>
+          <form class="lab-form" id="lab-form">
+            <div>
+              <label class="field" for="lab-name">Test</label>
+              <select id="lab-name">
+                <option value="platelet_count">Platelet count</option>
+                <option value="wbc">White blood cell (WBC) count</option>
+                <option value="fasting_glucose">Fasting blood glucose</option>
+                <option value="hemoglobin">Hemoglobin</option>
+              </select>
+            </div>
+            <div>
+              <label class="field" for="lab-val">Your value <span id="lab-unit" style="font-weight:400;color:var(--ink-3)"></span></label>
+              <input id="lab-val" type="number" step="any" inputmode="decimal" placeholder="e.g. 250000">
+            </div>
+            <button class="btn" id="read-lab-btn" type="submit">Analyze</button>
+          </form>
+          <p class="ref-hint" id="ref-hint"></p>
+        </div>
+        <div class="card" id="lab-out">
+          <div class="empty-state">
+            <svg class="i"><use href="#i-flask"/></svg>
+            <h3>No result analyzed yet</h3>
+            <p>Choose a test and enter the number from your report. You'll see where it sits against the normal range.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROFILE -->
+      <section data-panel="profile" hidden>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Your health profile</div><span class="profile-badge" id="save-state"></span></div>
+          <label class="field" for="medical-history">Conditions, allergies, medications or past procedures</label>
+          <textarea id="medical-history" rows="7" maxlength="2000" placeholder="e.g. Type 2 diabetes, penicillin allergy, takes metformin 500 mg"></textarea>
+          <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap" class="hint">
+            <span><svg class="i" style="width:14px;height:14px;vertical-align:-2px"><use href="#i-shield"/></svg> Stored only in this browser tab and cleared when you sign out. It is sent with a symptom or lab request only to make that request more relevant, and it is never saved on the server.</span>
+            <span id="history-count">0 / 2000</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABOUT -->
+      <section data-panel="about" hidden>
+        <div class="card">
+          <div class="card-head"><div class="card-title">System status</div><div class="card-sub">Live from <code>/health</code></div></div>
+          <div class="stat-grid">
+            <div class="stat"><div class="stat-k">Documents</div><div class="stat-v" id="st-docs">&ndash;</div></div>
+            <div class="stat"><div class="stat-k">Passages (chunks)</div><div class="stat-v" id="st-chunks">&ndash;</div></div>
+            <div class="stat"><div class="stat-k">Retriever</div><div class="stat-v" id="st-retriever">&ndash;</div></div>
+            <div class="stat"><div class="stat-k">Answer threshold</div><div class="stat-v" id="st-threshold">&ndash;</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">How a question is answered</div></div>
+          <div class="flow">
+            <div><b>Embed</b>Your question becomes a vector, a list of numbers that captures its meaning, using a local MiniLM model.</div>
+            <div><b>Retrieve</b>The closest passages are found by cosine similarity over the indexed documents.</div>
+            <div><b>Check</b>If the best score is below the threshold, the system says the topic isn't covered instead of guessing.</div>
+            <div><b>Show</b>Passages are shown with their source and score, so every result can be checked.</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Limitations</div></div>
+          <ul class="about-list">
+            <li>General health information only. It does not diagnose or prescribe.</li>
+            <li>Answers are limited to what the indexed documents contain.</li>
+            <li>Lab ranges are typical adult values and vary between laboratories.</li>
+            <li>Not an emergency service.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <footer class="disclaimer">
+      <svg class="i" style="color:var(--bad)"><use href="#i-phone"/></svg>
+      <div>General health information only, not a diagnosis. <b>In an emergency</b> (chest pain, trouble breathing, sudden weakness) call <b>112</b> or <b>108</b> now.</div>
+    </footer>
+  </div>
+</div>
+
+<script>
+const EXAMPLES = [
+  "How is BMI calculated?",
+  "Is PCOS linked to insulin resistance?",
+  "When should mammograms start?",
+  "Is yoga alone enough for heart health?",
+  "What is the capital of Australia?"
+];
+const SYMPTOMS = ["High fever","Headache","Muscle pain","Rash","Fatigue","Cough","Sore throat","Nausea","Dizziness","Shortness of breath"];
+// Mirrors LAB_RANGES in backend/api.py, used only for the live hint. The server's answer is the one shown.
+const LAB_RANGES = {
+  platelet_count:  { min: 150000, max: 450000, unit: "/mcL",  example: "250000" },
+  wbc:             { min: 4500,   max: 11000,  unit: "/mcL",  example: "7000" },
+  fasting_glucose: { min: 70,     max: 99,     unit: "mg/dL", example: "92" },
+  hemoglobin:      { min: 12.0,   max: 17.5,   unit: "g/dL",  example: "14.2" }
+};
+const VIEWS = {
+  ask:      { title: "Ask a question",    crumb: "Ask" },
+  symptoms: { title: "Symptom review",    crumb: "Symptoms" },
+  labs:     { title: "Lab report reader", crumb: "Lab reader" },
+  profile:  { title: "Health profile",    crumb: "Profile" },
+  about:    { title: "About the system",  crumb: "About" }
+};
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const icon = (name, style = "") => `<svg class="i" style="${style}"><use href="#i-${name}"/></svg>`;
+const store = {
+  get(k) { try { return sessionStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { sessionStorage.setItem(k, v); } catch {} },
+  del(k) { try { sessionStorage.removeItem(k); } catch {} }
+};
+
+let threshold = 0.35;
+let registering = false;
+let currentUser = null;
+
+/* ---------- theme ---------- */
+(function initTheme() {
+  let t = null; try { t = localStorage.getItem("healthdesk_theme"); } catch {}
+  if (t) document.documentElement.dataset.theme = t;
+})();
+$("theme-toggle").addEventListener("click", () => {
+  const dark = document.documentElement.dataset.theme
+    ? document.documentElement.dataset.theme === "dark"
+    : matchMedia("(prefers-color-scheme: dark)").matches;
+  const next = dark ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("healthdesk_theme", next); } catch {}
+});
+
+/* ---------- api ---------- */
+async function apiFetch(url, options = {}) {
+  const token = store.get("healthdesk_token");
+  const headers = new Headers(options.headers || {});
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  if (options.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+  const r = await fetch(url, { ...options, headers });
+  if (r.status === 401 && url !== "/auth/me") { signOut("Your session expired. Please sign in again."); throw new Error("Session expired"); }
+  return r;
+}
+async function errorText(r) {
+  try { const j = await r.json(); return typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail); }
+  catch { return `Service returned ${r.status}`; }
+}
+
+/* ---------- auth ---------- */
+function showAuthError(msg) { $("auth-error").textContent = msg || ""; $("auth-error").hidden = !msg; }
+function setAuthMode(createAccount) {
+  registering = createAccount;
+  $("auth-title").textContent   = createAccount ? "Create your account" : "Welcome back";
+  $("auth-caption").textContent = createAccount ? "It takes a few seconds. Your account is stored only on this computer." : "Sign in to continue to your workspace.";
+  $("auth-submit").textContent  = createAccount ? "Create account" : "Sign in";
+  $("auth-alt-text").textContent = createAccount ? "Already have an account?" : "New to HealthDesk?";
+  $("auth-toggle").textContent  = createAccount ? "Sign in" : "Create an account";
+  $("name-field").hidden = !createAccount;
+  $("auth-password").autocomplete = createAccount ? "new-password" : "current-password";
+  showAuthError("");
+  (createAccount ? $("auth-name") : $("auth-email")).focus();
+}
+$("auth-toggle").addEventListener("click", () => setAuthMode(!registering));
+$("pw-toggle").addEventListener("click", () => {
+  const p = $("auth-password"); const show = p.type === "password";
+  p.type = show ? "text" : "password";
+  $("pw-toggle").textContent = show ? "Hide" : "Show";
+  $("pw-toggle").setAttribute("aria-label", show ? "Hide password" : "Show password");
+});
+
+$("auth-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const email = $("auth-email").value.trim();
+  const password = $("auth-password").value;
+  const name = $("auth-name").value.trim();
+  if (registering && !name) return showAuthError("Please enter your name.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showAuthError("Please enter a valid email address.");
+  if (password.length < 8) return showAuthError("Password must be at least 8 characters.");
+
+  const btn = $("auth-submit"); const label = btn.textContent;
+  btn.disabled = true; btn.innerHTML = `<span class="spinner"></span>${registering ? "Creating account" : "Signing in"}`;
+  showAuthError("");
+  try {
+    const payload = { email, password };
+    if (registering) payload.display_name = name;
+    const r = await fetch(registering ? "/auth/register" : "/auth/login", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+    });
+    if (!r.ok) throw new Error(await errorText(r));
+    const data = await r.json();
+    store.set("healthdesk_token", data.token);
+    enterApp({ email: data.email, display_name: data.display_name });
+  } catch (err) { showAuthError(err.message); }
+  finally { btn.disabled = false; btn.textContent = label; }
+});
+
+function enterApp(user) {
+  currentUser = user;
+  const name = user.display_name || user.email.split("@")[0];
+  $("user-name").textContent = name;
+  $("user-email").textContent = user.email;
+  $("avatar").textContent = name.trim().charAt(0).toUpperCase() || "?";
+  $("medical-history").value = store.get(`healthdesk_history_${user.email}`) || "";
+  updateHistoryMeta();
+  $("auth-password").value = "";
+  $("auth-screen").hidden = true;
+  $("app-shell").hidden = false;
+  route();
+  loadState();
+}
+
+function signOut(message) {
+  store.del("healthdesk_token");
+  if (currentUser) store.del(`healthdesk_history_${currentUser.email}`);
+  currentUser = null;
+  $("app-shell").hidden = true;
+  $("auth-screen").hidden = false;
+  setAuthMode(false);
+  if (message) showAuthError(message);
+}
+$("sign-out").addEventListener("click", () => signOut());
+
+async function resumeSession() {
+  if (!store.get("healthdesk_token")) { setAuthMode(false); return; }
+  try {
+    const r = await apiFetch("/auth/me");
+    if (!r.ok) throw new Error();
+    enterApp(await r.json());
+  } catch { store.del("healthdesk_token"); setAuthMode(false); }
+}
+
+/* ---------- routing ---------- */
+function route() {
+  const view = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : "ask";
+  document.querySelectorAll("[data-panel]").forEach((p) => { p.hidden = p.dataset.panel !== view; });
+  document.querySelectorAll(".nav-item").forEach((n) => {
+    const on = n.dataset.view === view;
+    n.classList.toggle("active", on);
+    if (on) n.setAttribute("aria-current", "page"); else n.removeAttribute("aria-current");
+  });
+  $("page-title").textContent = VIEWS[view].title;
+  $("crumb").textContent = VIEWS[view].crumb;
+  const hasProfile = !!$("medical-history").value.trim();
+  document.querySelectorAll("[data-profile-note]").forEach((b) => { b.hidden = !hasProfile; });
+  if (view === "ask") $("q").focus({ preventScroll: true });
+}
+document.querySelectorAll(".nav-item").forEach((n) => n.addEventListener("click", () => {
+  if (location.hash === "#" + n.dataset.view) route(); else location.hash = n.dataset.view;
+}));
+window.addEventListener("hashchange", () => { if (currentUser) route(); });
+
+/* ---------- system state ---------- */
+async function loadState() {
+  try {
+    const r = await apiFetch("/health");
+    const h = await r.json();
+    threshold = h.threshold ?? 0.35;
+    $("status-dot").className = "dot ok";
+    $("status-text").textContent = `Online · ${h.documents ?? "–"} documents · ${h.retriever ?? h.backend}`;
+    $("st-docs").textContent = h.documents ?? "–";
+    $("st-chunks").textContent = h.chunks ?? "–";
+    $("st-retriever").textContent = h.retriever ?? "–";
+    $("st-threshold").textContent = threshold;
+    if (h.unsourced_chunks > 0) {
+      $("caveat").hidden = false;
+      $("caveat-text").innerHTML = `<b>Demo content:</b> ${h.unsourced_chunks} of ${h.chunks} passages don't have a verified source yet. Treat results as a demonstration of the retrieval system, not as health advice.`;
+    }
+  } catch {
+    $("status-dot").className = "dot bad";
+    $("status-text").textContent = "Service unreachable";
+  }
+}
+
+/* ---------- shared renderers ---------- */
+const loading = (msg) => `<div class="loading"><span class="spinner"></span>${esc(msg)}</div>`;
+const errorBox = (msg, detail) => `<div class="error-box fade-in"><b>${esc(msg)}</b>${detail ? `<code>${esc(detail)}</code>` : ""}</div>`;
+
+function passage(p, i) {
+  const pct = Math.max(0, Math.min(1, p.score)) * 100;
+  const url = p.source_url;
+  const foot = url === undefined ? "" : (/^https?:\/\//i.test(url)
+    ? `<div class="source-foot"><a href="${esc(url)}" target="_blank" rel="noopener">View original source &rarr;</a></div>`
+    : `<div class="source-foot"><span class="tag warn">${icon("alert","width:12px;height:12px")}No verified source</span></div>`);
+  return `<article class="source">
+    <div class="source-top">
+      <div class="source-title">${i === 0 ? `<span class="rank">Best match</span>` : ""}${esc(p.title)} <span class="source-section">&middot; ${esc(p.section)}</span></div>
+      <div class="score" title="Similarity score (0 to 1)"><span class="score-bar"><i style="width:${pct}%"></i></span>${Number(p.score).toFixed(3)}</div>
+    </div>
+    <p class="source-text">${esc(p.text)}</p>${foot}
+  </article>`;
+}
+
+function meter(score, ok) {
+  const pct = Math.max(0, Math.min(1, score)) * 100;
+  const cut = Math.max(0, Math.min(1, threshold)) * 100;
+  return `<div class="meter">
+    <div class="meter-top"><span>Match strength</span><span><b>${score.toFixed(3)}</b> / 1.000</span></div>
+    <div class="meter-track"><div class="meter-fill${ok ? "" : " no"}" data-w="${pct}"></div><div class="meter-cut" style="left:${cut}%"></div></div>
+    <div class="meter-scale"><span style="left:0">0</span><span style="left:${cut}%">threshold ${threshold}</span><span style="left:100%">1</span></div>
+  </div>`;
+}
+function animateMeters(root) {
+  requestAnimationFrame(() => root.querySelectorAll(".meter-fill").forEach((f) => { f.style.width = f.dataset.w + "%"; }));
+}
+
+/* ---------- ask ---------- */
+function drawExamples() {
+  $("examples").insertAdjacentHTML("beforeend", EXAMPLES.map((q) => `<button class="chip" type="button" data-q="${esc(q)}">${esc(q)}</button>`).join(""));
+  $("examples").querySelectorAll(".chip").forEach((b) => b.addEventListener("click", () => { $("q").value = b.dataset.q; ask(); }));
+}
+
+async function ask() {
+  const q = $("q").value.trim();
+  if (!q) { $("q").focus(); return; }
+  const out = $("ask-out");
+  $("go").disabled = true;
+  out.innerHTML = loading("Searching the documents…");
+  try {
+    const r = await apiFetch("/search", { method: "POST", body: JSON.stringify({ query: q, k: 3 }) });
+    if (!r.ok) throw new Error(await errorText(r));
+    const d = await r.json();
+    const top = d.sources.length ? d.sources[0].score : 0;
+    const head = d.grounded
+      ? `<div class="verdict ok"><div class="verdict-icon">${icon("check")}</div><div>
+           <h3>Covered by the reviewed documents</h3>
+           <p>The best passage matched strongly enough (at or above the ${threshold} threshold) to answer from.</p>
+           <div class="meta-row"><span>${d.sources.length} passages</span><span>${d.latency_ms} ms</span><span>${esc(d.backend)}</span></div></div></div>`
+      : `<div class="verdict no"><div class="verdict-icon">${icon("alert")}</div><div>
+           <h3>Not covered by the reviewed documents</h3>
+           <p>The closest passage is below the ${threshold} threshold, so HealthDesk won't guess. The nearest passages are shown for transparency.</p>
+           <div class="meta-row"><span>${d.latency_ms} ms</span><span>${esc(d.backend)}</span></div></div></div>`;
+    out.innerHTML = `<div class="fade-in">${head}${meter(top, d.grounded)}
+      <p class="section-label">Passages consulted</p>
+      ${d.sources.length ? d.sources.map((s, i) => passage({ title: s.doc_title, section: s.section, text: s.text, score: s.score, source_url: s.source_url }, i)).join("") : `<div class="empty-state"><p>Nothing in the documents came close to this question.</p></div>`}
+    </div>`;
+    animateMeters(out);
+  } catch (e) {
+    out.innerHTML = errorBox("The search couldn't be completed. Check that the server is still running.", e.message);
+  } finally { $("go").disabled = false; }
+}
+$("ask-form").addEventListener("submit", (e) => { e.preventDefault(); ask(); });
+
+/* ---------- symptoms ---------- */
+function drawSymptoms() {
+  $("symptom-chips").innerHTML = SYMPTOMS.map((s) => `<button class="chip" type="button" aria-pressed="false" data-s="${esc(s)}">${esc(s)}</button>`).join("");
+  $("symptom-chips").querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => {
+    c.setAttribute("aria-pressed", c.getAttribute("aria-pressed") === "true" ? "false" : "true");
+    updateSymCount();
+  }));
+}
+const selectedSymptoms = () => [...$("symptom-chips").querySelectorAll('.chip[aria-pressed="true"]')].map((c) => c.dataset.s);
+function updateSymCount() { const n = selectedSymptoms().length; $("sym-count").textContent = n ? `${n} selected` : "None selected"; }
+
+$("clear-symptoms-btn").addEventListener("click", () => {
+  $("symptom-chips").querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", "false"));
+  $("diag-text").value = ""; updateSymCount();
+});
+
+$("check-symptoms-btn").addEventListener("click", async () => {
+  const symptoms = selectedSymptoms();
+  const text = $("diag-text").value.trim();
+  const out = $("sym-out");
+  if (!symptoms.length && !text) { out.innerHTML = errorBox("Select at least one symptom or describe what you're experiencing."); return; }
+  const btn = $("check-symptoms-btn"); btn.disabled = true;
+  out.innerHTML = loading("Finding relevant information…");
+  try {
+    const r = await apiFetch("/diagnostics/check-symptoms", { method: "POST",
+      body: JSON.stringify({ symptoms, free_text_issue: text, medical_history: $("medical-history").value.trim() }) });
+    if (!r.ok) throw new Error(await errorText(r));
+    const d = await r.json();
+    const summary = symptoms.length ? symptoms.map((s) => `<span class="tag ok">${esc(s)}</span>`).join(" ") : "";
+    out.innerHTML = `<div class="fade-in">
+      <div class="card-head"><div class="card-title">Relevant information</div><div class="card-sub">${d.results.length} passages</div></div>
+      ${summary ? `<div class="chips" style="margin:0 0 16px">${summary}</div>` : ""}
+      ${d.results.length ? d.results.map((p, i) => passage(p, i)).join("") : `<div class="empty-state"><p>No relevant information found for these symptoms.</p></div>`}
+      <p class="hint" style="margin-top:14px">This is reading material matched to your symptoms, not a diagnosis. If symptoms are severe or getting worse, see a doctor.</p>
+    </div>`;
+  } catch (e) { out.innerHTML = errorBox("Couldn't review symptoms.", e.message); }
+  finally { btn.disabled = false; }
+});
+
+/* ---------- labs ---------- */
+function updateLabHint() {
+  const ref = LAB_RANGES[$("lab-name").value];
+  $("lab-unit").textContent = `(${ref.unit})`;
+  $("lab-val").placeholder = `e.g. ${ref.example}`;
+  $("ref-hint").innerHTML = `Normal range: <b>${ref.min.toLocaleString()} – ${ref.max.toLocaleString()} ${esc(ref.unit)}</b>`;
+}
+$("lab-name").addEventListener("change", updateLabHint);
+
+$("lab-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const key = $("lab-name").value;
+  const val = parseFloat($("lab-val").value);
+  const out = $("lab-out");
+  if (Number.isNaN(val)) { out.innerHTML = errorBox("Enter the number from your lab report."); $("lab-val").focus(); return; }
+  const btn = $("read-lab-btn"); btn.disabled = true;
+  out.innerHTML = loading("Comparing with the reference range…");
+  try {
+    const r = await apiFetch("/diagnostics/read-report", { method: "POST",
+      body: JSON.stringify({ test_name: key, value: val, unit: "", medical_history: $("medical-history").value.trim() }) });
+    if (!r.ok) throw new Error(await errorText(r));
+    const d = await r.json();
+    const ref = LAB_RANGES[key];
+    // Scale shows the normal band in the middle third, with room either side.
+    const span = ref.max - ref.min, lo = ref.min - span, hi = ref.max + span;
+    const pos = (v) => Math.max(0, Math.min(100, ((v - lo) / (hi - lo)) * 100));
+    const statusTag = { normal: ["ok", "Within normal range"], low: ["bad", "Below normal range"], high: ["bad", "Above normal range"] }[d.status] || ["warn", d.status];
+    const pinColor = d.status === "normal" ? "var(--ok)" : "var(--bad)";
+    out.innerHTML = `<div class="fade-in">
+      <div class="lab-result">
+        <div><div class="lab-name">${esc(d.test_name)}</div><div class="lab-value">${esc(Number(d.value).toLocaleString())}<small>${esc(d.unit)}</small></div></div>
+        <span class="tag ${statusTag[0]}" style="font-size:13px;padding:7px 12px">${icon(d.status === "normal" ? "check" : "alert", "width:14px;height:14px")}${esc(statusTag[1])}</span>
+      </div>
+      <div class="range">
+        <div class="range-track">
+          <div class="range-normal" style="left:${pos(ref.min)}%;width:${pos(ref.max) - pos(ref.min)}%"></div>
+          <div class="range-pin" style="left:${pos(val)}%;background:${pinColor}"></div>
+        </div>
+        <div class="range-labels"><span>Low</span><span>Normal: ${esc(d.reference_range)}</span><span>High</span></div>
+      </div>
+      <p class="section-label">Related information</p>
+      ${d.medical_context.length ? d.medical_context.map((p, i) => passage(p, i)).join("") : `<div class="empty-state"><p>No related information found.</p></div>`}
+      <p class="hint" style="margin-top:14px">Reference ranges differ between labs. Always discuss results with your doctor.</p>
+    </div>`;
+  } catch (e) { out.innerHTML = errorBox("Couldn't analyze the lab value.", e.message); }
+  finally { btn.disabled = false; }
+});
+
+/* ---------- profile ---------- */
+let saveTimer;
+function updateHistoryMeta() { $("history-count").textContent = `${$("medical-history").value.length} / 2000`; }
+$("medical-history").addEventListener("input", (e) => {
+  updateHistoryMeta();
+  if (!currentUser) return;
+  store.set(`healthdesk_history_${currentUser.email}`, e.target.value);
+  $("save-state").innerHTML = `${icon("check", "width:14px;height:14px;color:var(--ok)")}Saved`;
+  clearTimeout(saveTimer); saveTimer = setTimeout(() => { $("save-state").textContent = ""; }, 1500);
+});
+
+/* ---------- boot ---------- */
+drawExamples();
+drawSymptoms();
+updateLabHint();
+resumeSession();
+</script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+{
+  "name": "HealthDesk",
+
+  // Layers the app service on top of the existing db service. The base compose
+  // file stays usable on its own, so nothing here breaks the native workflow.
+  "dockerComposeFile": ["../docker-compose.yml", "docker-compose.dev.yml"],
+  "service": "app",
+  "workspaceFolder": "/workspace",
+
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "20" },
+    "ghcr.io/devcontainers/features/git:1": {}
+  },
+
+  // 8000 FastAPI, 3000 Next.js, 5432 Postgres inside the container network.
+  "forwardPorts": [8000, 3000],
+  "portsAttributes": {
+    "8000": { "label": "Retrieval API", "onAutoForward": "notify" },
+    "3000": { "label": "Web app", "onAutoForward": "openBrowser" }
+  },
+
+  // Runs once when the container is created. Installs Python deps into the
+  // container's system Python: no venv needed, because the container IS the
+  // isolation boundary. Node deps install only if web/ has been unpacked yet.
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "charliermarsh.ruff",
+        "ms-azuretools.vscode-docker",
+        "mtxr.sqltools",
+        "mtxr.sqltools-driver-pg",
+        "dbaeumer.vscode-eslint",
+        "bradlc.vscode-tailwindcss",
+        "humao.rest-client"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/usr/local/bin/python",
+        "python.analysis.extraPaths": ["/workspace/backend"],
+        "python.envFile": "/workspace/.env",
+        "terminal.integrated.defaultProfile.linux": "bash",
+        // Inside the container the database is reachable by service name on its
+        // native port, not on the host's 5433 mapping.
+        "sqltools.connections": [
+          {
+            "name": "healthdesk (devcontainer)",
+            "driver": "PostgreSQL",
+            "server": "db",
+            "port": 5432,
+            "database": "healthdesk",
+            "username": "healthdesk",
+            "password": "healthdesk_dev"
+          }
+        ]
+      }
+    }
+  },
+
+  // Cache the HuggingFace model download in a named volume so it survives
+  // container rebuilds. Without this you re-download MiniLM every rebuild.
+  "mounts": [
+    "source=healthdesk-hf-cache,target=/home/vscode/.cache/huggingface,type=volume"
+  ],
+
+  "remoteUser": "vscode"
+}

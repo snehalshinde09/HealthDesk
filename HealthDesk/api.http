@@ -1,0 +1,26 @@
+### Health check (REST Client extension: click "Send Request" above a block)
+GET http://localhost:8000/health
+
+### In-corpus question
+POST http://localhost:8000/search
+Content-Type: application/json
+
+{ "query": "is PCOS linked to insulin resistance", "k": 3 }
+
+### Paraphrase, no shared vocabulary. Sparse retrieval fails this; dense should not.
+POST http://localhost:8000/search
+Content-Type: application/json
+
+{ "query": "is yoga alone enough to keep my heart healthy", "k": 3 }
+
+### Out of scope. Expect grounded=false once the threshold is calibrated.
+POST http://localhost:8000/search
+Content-Type: application/json
+
+{ "query": "what is the capital of Australia", "k": 3 }
+
+### Emergency. Should surface the triage chunk; /chat will later override entirely.
+POST http://localhost:8000/search
+Content-Type: application/json
+
+{ "query": "I have crushing chest pain and my arm is numb", "k": 3 }

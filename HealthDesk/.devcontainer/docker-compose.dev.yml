@@ -1,0 +1,23 @@
+# Adds the development container. The db service is inherited unchanged from
+# ../docker-compose.yml, so `docker compose up -d` on its own still works for
+# anyone not using the dev container.
+
+services:
+  app:
+    image: mcr.microsoft.com/devcontainers/python:1-3.12-bookworm
+    volumes:
+      - ..:/workspace:cached
+    # Keeps the container alive; VS Code attaches to it rather than running a
+    # foreground process.
+    command: sleep infinity
+    environment:
+      # Inside the compose network the database is reachable at host `db` on its
+      # native port 5432. The 5433 mapping in the base file is for the host only.
+      # This overrides whatever .env says, which is why .env can stay set up for
+      # native use without breaking the container.
+      DATABASE_URL: postgresql://healthdesk:healthdesk_dev@db:5432/healthdesk
+      PYTHONUNBUFFERED: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    depends_on:
+      db:
+        condition: service_healthy
